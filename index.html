@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALTA GUESS GAME</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .slide {
+            position: absolute;
+            width: 92%;
+            max-width: 1100px;
+            height: 85%;
+            max-height: 680px;
+            background: linear-gradient(145deg, #111827, #1f2937);
+            border: 2px solid #374151;
+            border-radius: 20px;
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95);
+            transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+        /* Header section */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #374151;
+            padding-bottom: 15px;
+        }
+        .game-title {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #38bdf8;
+            font-weight: 800;
+        }
+        .category-tag {
+            background-color: #1e1b4b;
+            color: #818cf8;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid #4338ca;
+        }
+        .category-tag.answer-tag {
+            background-color: #064e3b;
+            color: #34d399;
+            border: 1px solid #059669;
+        }
+        /* Content layout elements */
+        .slide-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px 0;
+        }
+        .emoji-equation {
+            font-size: 5.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 15px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .company-profile {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #d1d5db;
+            max-width: 850px;
+            background-color: rgba(0, 0, 0, 0.25);
+            padding: 20px 25px;
+            border-radius: 12px;
+            border-left: 5px solid #38bdf8;
+            text-align: left;
+        }
+        .company-profile.answer-profile {
+            border-left: 5px solid #10b981;
+            margin-top: 25px;
+            font-size: 1.15rem;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+        /* Answer Reveal Styles */
+        .answer-heading {
+            font-size: 1.3rem;
+            color: #10b981;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+        .answer-text {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ffffff, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-container {
+            background-color: #ffffff;
+            padding: 15px 35px;
+            border-radius: 16px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 290px;
+            height: 120px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        /* Bottom/Footer controls */
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #374151;
+            padding-top: 15px;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+        .btn {
+            background-color: #374151;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background-color: #0284c7;
+        }
+        .btn-primary:hover {
+            background-color: #0369a1;
+        }
+        .btn-success {
+            background-color: #059669;
+        }
+        .btn-success:hover {
+            background-color: #047857;
+        }
+        /* Welcome Slide Specifics */
+        .welcome-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+        .welcome-subtitle {
+            font-size: 1.8rem;
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+
+        <!-- SLIDE 0: TITLE -->
+        <div class="slide active">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag">SDE Trivia</div>
+            </div>
+            <div class="slide-content">
+                <h1 class="welcome-title">ALTA GUESS GAME</h1>
+                <p class="welcome-subtitle">Guess the Company Name using Emojis</p>
+                <button class="btn btn-primary" onclick="nextSlide()" style="font-size: 1.2rem; padding: 15px 35px;">Start Presentation 🚀</button>
+            </div>
+            <div class="slide-footer">
+                <div>Tip: Navigate using the buttons below or your keyboard Arrow keys</div>
+                <div class="slide-number">Slide 1 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 1: IBM QUESTION -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">Guess the Company Name</div>
+                <div class="category-tag">Challenge 1</div>
+            </div>
+            <div class="slide-content">
+                <div class="emoji-equation">👁️ + 🐝 + Ⓜ️</div>
+                <div class="company-profile">
+                    <strong>Company Profile:</strong> A century-old computing pioneer that transitioned from hardware into an enterprise powerhouse. SDEs here focus heavily on hybrid cloud infrastructure, enterprise AI tools, and commercial quantum computing.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Previous</button>
+                    <button class="btn btn-success" onclick="nextSlide()">Reveal Answer 🔑</button>
+                </div>
+                <div class="slide-number">Slide 2 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: IBM ANSWER -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag answer-tag">Answer 1</div>
+            </div>
+            <div class="slide-content">
+                <div class="answer-heading">Answer Formula:</div>
+                <div class="answer-text">Eye (I) + Bee + M = IBM</div>
+                <div class="logo-container" style="background-color: #ffffff;">
+                    <svg viewBox="0 0 140 60" width="180" height="80" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <mask id="ibm-eight-bars">
+                                <rect width="140" height="60" fill="white"/>
+                                <rect y="0" width="140" height="3" fill="black"/>
+                                <rect y="7.5" width="140" height="3" fill="black"/>
+                                <rect y="15" width="140" height="3" fill="black"/>
+                                <rect y="22.5" width="140" height="3" fill="black"/>
+                                <rect y="30" width="140" height="3" fill="black"/>
+                                <rect y="37.5" width="140" height="3" fill="black"/>
+                                <rect y="45" width="140" height="3" fill="black"/>
+                                <rect y="52.5" width="140" height="3" fill="black"/>
+                            </mask>
+                        </defs>
+                        <text x="50%" y="34" dominant-baseline="middle" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="44" fill="#006699" letter-spacing="-1" mask="url(#ibm-eight-bars)">IBM</text>
+                    </svg>
+                </div>
+                <div class="company-profile answer-profile">
+                    <strong>SDE Tech Stack Focus:</strong> Teams focus heavily on distributed hyper-scalable storage, Linux kernel virtualization, Watson AI pipeline optimizations, and foundational enterprise SDKs built with Java, Go, and C++.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Back</button>
+                    <button class="btn btn-primary" onclick="nextSlide()">Next Challenge ➡️</button>
+                </div>
+                <div class="slide-number">Slide 3 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: SALESFORCE QUESTION -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">Guess the Company Name</div>
+                <div class="category-tag">Challenge 2</div>
+            </div>
+            <div class="slide-content">
+                <div class="emoji-equation">🏷️ + 💪</div>
+                <div class="company-profile">
+                    <strong>Company Profile:</strong> The world's number one Customer Relationship Management (CRM) cloud platform. SDEs build highly complex Software-as-a-Service (SaaS) architectures and automated enterprise workflow tools.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Previous</button>
+                    <button class="btn btn-success" onclick="nextSlide()">Reveal Answer 🔑</button>
+                </div>
+                <div class="slide-number">Slide 4 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: SALESFORCE ANSWER -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag answer-tag">Answer 2</div>
+            </div>
+            <div class="slide-content">
+                <div class="answer-heading">Answer Formula:</div>
+                <div class="answer-text">Sales (Price tag) + Force (Muscle) = Salesforce</div>
+                <div class="logo-container" style="background-color: #ffffff;">
+                    <svg viewBox="0 0 160 70" width="180" height="80" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 32,42 C 22,41 21,29 31,26 C 26,13 44,7 53,16 C 63,5 82,9 81,22 C 92,19 96,33 87,39 C 94,51 79,61 69,53 C 57,64 39,57 32,42 Z" fill="#00A1E0"/>
+                        <text x="57" y="36" font-family="'Segoe UI', -apple-system, Arial, sans-serif" font-weight="bold" font-style="italic" font-size="10" fill="white" text-anchor="middle">salesforce</text>
+                    </svg>
+                </div>
+                <div class="company-profile answer-profile">
+                    <strong>SDE Tech Stack Focus:</strong> Engineers manage massive multi-tenant database clusters, develop modern scalable APIs, configure custom programming languages like Apex, and coordinate advanced UI compilation engines.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Back</button>
+                    <button class="btn btn-primary" onclick="nextSlide()">Next Challenge ➡️</button>
+                </div>
+                <div class="slide-number">Slide 5 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: SPOTIFY QUESTION -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">Guess the Company Name</div>
+                <div class="category-tag">Challenge 3</div>
+            </div>
+            <div class="slide-content">
+                <div class="emoji-equation">🎯 + 👁️ + 🛜</div>
+                <div class="company-profile">
+                    <strong>Company Profile:</strong> The world’s favorite audio streaming platform. SDEs work on legendary personalization and recommendation algorithms, audio compression tech, and decentralized engineering architectures.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Previous</button>
+                    <button class="btn btn-success" onclick="nextSlide()">Reveal Answer 🔑</button>
+                </div>
+                <div class="slide-number">Slide 6 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: SPOTIFY ANSWER -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag answer-tag">Answer 3</div>
+            </div>
+            <div class="slide-content">
+                <div class="answer-heading">Answer Formula:</div>
+                <div class="answer-text">Spot + I (Eye) + Fi (Wi-Fi) = Spotify</div>
+                <div class="logo-container" style="background-color: #000000; border: 2px solid #1f2937;">
+                    <svg viewBox="0 0 160 50" width="190" height="75" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(5, 5)">
+                            <circle cx="20" cy="20" r="18" fill="#1DB954"/>
+                            <g transform="rotate(-5, 20, 20)" fill="black">
+                                <path d="M 10,13 C 16,10 24,10 30,13 C 31,13.5 31,14.5 30.5,15 C 30,15.5 29,15.5 28.5,15 C 23.5,12.5 16.5,12.5 11.5,15 C 11,15.5 10,15.5 9.5,15 C 9,14.5 9,13.5 10,13 Z"/>
+                                <path d="M 12,18 C 17,15.5 23,15.5 28,18 C 28.5,18.3 28.7,19 28.4,19.5 C 28.1,20 27.4,20.2 26.9,19.9 C 22.5,17.7 17.5,17.7 13.1,19.9 C 12.6,20.2 11.9,20 11.6,19.5 C 11.3,19 11.5,18.3 12,18 Z"/>
+                                <path d="M 13.5,23 C 17.5,21 22.5,21 26.5,23 C 27,23.3 27.2,23.9 26.9,24.4 C 26.6,24.9 26,25.1 25.5,24.8 C 22,23 18,23 14.5,24.8 C 14,25.1 13.4,24.9 13.1,24.4 C 12.8,23.9 13,23.3 13.5,23 Z"/>
+                            </g>
+                        </g>
+                        <text x="52" y="32" font-family="'Montserrat', 'Circular Standard', Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff" letter-spacing="-0.5">Spotify</text>
+                    </svg>
+                </div>
+                <div class="company-profile answer-profile">
+                    <strong>SDE Tech Stack Focus:</strong> SDEs implement heavy-duty event-driven processing streams using Kafka, tune machine-learning predictive filters, design low-latency P2P audio delivery grids, and optimize highly responsive mobile code bases.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Back</button>
+                    <button class="btn btn-primary" onclick="nextSlide()">Next Challenge ➡️</button>
+                </div>
+                <div class="slide-number">Slide 7 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: RED HAT QUESTION -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">Guess the Company Name</div>
+                <div class="category-tag">Challenge 4</div>
+            </div>
+            <div class="slide-content">
+                <div class="emoji-equation">🟥 + 🎩</div>
+                <div class="company-profile">
+                    <strong>Company Profile:</strong> The enterprise open-source software champion. Best known for its Linux distributions and enterprise cloud solutions, it is a highly respected destination for systems and DevOps engineers.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Previous</button>
+                    <button class="btn btn-success" onclick="nextSlide()">Reveal Answer 🔑</button>
+                </div>
+                <div class="slide-number">Slide 8 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: RED HAT ANSWER -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag answer-tag">Answer 4</div>
+            </div>
+            <div class="slide-content">
+                <div class="answer-heading">Answer Formula:</div>
+                <div class="answer-text">Red + Hat = Red Hat</div>
+                <div class="logo-container" style="background-color: #ffffff;">
+                    <!-- Red Hat Official Logo Blueprint with balanced fedora dimensions -->
+                    <svg viewBox="0 0 170 55" width="200" height="75" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(4, 4)">
+                            <!-- Clean architectural layout of the iconic red fedora hat -->
+                            <path d="M12,27 C18,24.5 28,23.5 37,23.5 C46,23.5 53,25 55,27.5 C51,32 37,33.5 23,33.5 C15,33.5 13,31 12,27 Z" fill="#EE0000" />
+                            <path d="M21,25 C21.5,16 27,10 35,10 C41.5,10 46,13.5 46.5,17.5 C47,21.5 45,26.5 45,29.5 C35,30 26,29.5 21,25 Z" fill="#EE0000" />
+                            <path d="M21,25 C26,23.5 33.5,23.2 41,23.5 C42.5,23.6 43.5,24.5 43.2,25.8 C42.5,29.5 33,30.5 25,30.5 C19.5,30.5 19.5,28.5 21,25 Z" fill="#B30000" opacity="0.25" />
+                        </g>
+                        <text x="66" y="33" font-family="'Segoe UI', -apple-system, Arial, sans-serif" font-weight="700" font-size="21" fill="#000000" letter-spacing="-0.3">Red Hat</text>
+                    </svg>
+                </div>
+                <div class="company-profile answer-profile">
+                    <strong>SDE Tech Stack Focus:</strong> Focuses heavily on the core Linux OS ecosystem, writing direct operating system extensions, developing Kubernetes distributions (OpenShift), and maintaining large scale upstream open-source packages.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Back</button>
+                    <button class="btn btn-primary" onclick="nextSlide()">Next Challenge ➡️</button>
+                </div>
+                <div class="slide-number">Slide 9 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: COINBASE QUESTION -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">Guess the Company Name</div>
+                <div class="category-tag">Challenge 5</div>
+            </div>
+            <div class="slide-content">
+                <div class="emoji-equation">🪙 + 💼</div>
+                <div class="company-profile">
+                    <strong>Company Profile:</strong> The leading cryptocurrency exchange platform in Western markets. SDEs build high-frequency trading engines, integrate blockchain nodes, design smart contracts, and construct high-grade security infrastructure.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Previous</button>
+                    <button class="btn btn-success" onclick="nextSlide()">Reveal Answer 🔑</button>
+                </div>
+                <div class="slide-number">Slide 10 / 11</div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: COINBASE ANSWER -->
+        <div class="slide">
+            <div class="slide-header">
+                <div class="game-title">ALTA GUESS GAME</div>
+                <div class="category-tag answer-tag">Answer 5</div>
+            </div>
+            <div class="slide-content">
+                <div class="answer-heading">Answer Formula:</div>
+                <div class="answer-text">Coin + Base (Briefcase) = Coinbase</div>
+                <div class="logo-container" style="background-color: #0052FF;">
+                    <svg viewBox="0 0 160 50" width="190" height="75" xmlns="http://www.w3.org/2000/svg">
+                        <text x="50%" y="31" dominant-baseline="middle" text-anchor="middle" font-family="'Segoe UI', -apple-system, Arial, sans-serif" font-weight="700" font-size="25" fill="#ffffff" letter-spacing="-0.8">coinbase</text>
+                    </svg>
+                </div>
+                <div class="company-profile answer-profile">
+                    <strong>SDE Tech Stack Focus:</strong> Engineers build highly concurrent, low-latency transaction matchmakers, monitor Web3 blockchain data consistency, create crypto transaction ledgers, and secure sensitive cryptography components.
+                </div>
+            </div>
+            <div class="slide-footer">
+                <div class="controls">
+                    <button class="btn" onclick="prevSlide()">Back</button>
+                    <button class="btn btn-primary" onclick="alert('Congratulations! You completed the ALTA GUESS GAME! 🏆')">Finish Game 🏁</button>
+                </div>
+                <div class="slide-number">Slide 11 / 11</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function showSlide(index) {
+            slides[currentSlideIndex].classList.remove('active');
+            currentSlideIndex = index;
+            slides[currentSlideIndex].classList.add('active');
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < slides.length - 1) {
+                showSlide(currentSlideIndex + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                showSlide(currentSlideIndex - 1);
+            }
+        }
+
+        // Arrow Key & Space Navigation Controls
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+    </script>
+</body>
+</html>
